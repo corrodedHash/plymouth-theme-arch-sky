@@ -1,7 +1,7 @@
 pkgbase = plymouth-theme-arch-sky
 	pkgdesc = Aurora/starfield Plymouth splash with a frosted LUKS passphrase panel and a thin progress line
 	pkgver = 1.0.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/corrodedHash/plymouth-theme-arch-sky
 	install = plymouth-theme-arch-sky.install
 	arch = any

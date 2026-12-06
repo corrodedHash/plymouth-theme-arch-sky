@@ -394,10 +394,12 @@ fun refresh_callback ()
 
     global.dialog.caps.SetPosition (panel_x + dlg_w - 36 * dialog_scale - global.dialog.caps_w,
                                     panel_y + 124 * dialog_scale, 10001);
-    if (Plymouth.GetCapslockState ())
-      global.dialog.caps.SetOpacity (da);
-    else
-      global.dialog.caps.SetOpacity (0);
+    # Do not call Plymouth.GetCapslockState () here: plymouth 26.134.222 caches
+    # the keyboard pointer in the script plugin and can dereference it after the
+    # device manager frees the keyboard, crashing plymouthd from this refresh
+    # callback. Keep the hint hidden until Plymouth tracks keyboard lifetime.
+    # See docs/2026-12-06-plymouth-capslock-crash.md.
+    global.dialog.caps.SetOpacity (0);
 
     caret_alpha = da;
     for (index = 0; global.dialog.bullets[index]; index++)
