@@ -30,31 +30,11 @@ sudo plymouth-set-default-theme --reset -R
 
 ## Publishing is only an upload
 
-The repository database belongs to the server. CI never runs `repo-add` and
-never handles the signing key: it builds the package and scp's the
-`.pkg.tar.zst` into `$DEPLOY_TARGET/$PACMAN_ARCH/`. The server's own indexer
-(`repo-add` plus signing, run by its timer) then folds it into `skyrepo.db` and
-signs the database. Clients see the package after that run.
-
-`.github/workflows/publish.yml` is **manual for now** — the `v*` tag trigger is
-commented out until the first release has been deployed by hand. Run it from
-the Actions tab, or use the commands below. Once the first deploy is done,
-uncomment `push: tags: ["v*"]`; the workflow then:
-
-1. builds the package in an `archlinux:base-devel` container,
-2. `scp`s the `.pkg.tar.zst` to `$DEPLOY_TARGET/$PACMAN_ARCH/`,
-3. checks that the file is served over HTTPS.
-
-Required repository secrets:
-
-| Secret | Meaning |
-|---|---|
-| `SSH_PRIVATE_KEY` | key allowed to write `$DEPLOY_TARGET` |
-| `SSH_KNOWN_HOSTS` | pinned host key for `pacman.thasky.one` |
-
-Optional repository variables: `DEPLOY_TARGET`
-(default `thasky@pacman.thasky.one:/srv/pacman`) and `PACMAN_ARCH`
-(default `x86_64`).
+The repository database belongs to the server. The signing key never leaves
+it: publishing is just building the package and copying the `.pkg.tar.zst`
+into `/srv/pacman/x86_64/` (see below). The server's own indexer (`repo-add`
+plus signing, run by its timer) then folds it into `skyrepo.db` and signs the
+database. Clients see the package after that run.
 
 Packages stay unsigned (`SigLevel = ... PackageOptional`); only the database
 carries a signature, and the server produces it.
@@ -65,10 +45,18 @@ The package is `arch=('any')`, but clients configure
 `Server = https://pacman.thasky.one/$arch`, so an x86_64 machine only ever
 fetches `x86_64/skyrepo.db`. Pacman installs `any` packages from that database
 happily (the official repositories do the same); a file dropped in `any/` would
-simply never be seen. Set `PACMAN_ARCH=any` only if you also add an `any`
-server line to `/etc/pacman.conf`.
+simply never be seen. Upload to `any/` only if you also add an `any` server
+line to `/etc/pacman.conf`.
 
-## Manual publish (first deploy)
+## Manual publish
+
+Tag the release first — the PKGBUILD sources the theme from `v$pkgver`, so the
+tag must exist on the remote before building:
+
+```bash
+git tag -a v1.0.1 -m "plymouth-theme-arch-sky 1.0.1"
+git push origin v1.0.1
+```
 
 Build the package:
 
