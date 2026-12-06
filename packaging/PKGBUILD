@@ -10,8 +10,8 @@
 #     the MIT license below; see upstream's README.
 
 pkgname=plymouth-theme-arch-sky
-pkgver=1.0.0
-pkgrel=2
+pkgver=1.0.1
+pkgrel=1
 pkgdesc='Aurora/starfield Plymouth splash with a frosted LUKS passphrase panel and a thin progress line'
 arch=('any')
 url="https://github.com/corrodedHash/plymouth-theme-arch-sky"
